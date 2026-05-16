@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Happy Birthday Salma 🌸</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Great+Vibes&family=Playfair+Display:wght@400;700&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Amiri', serif;
+  overflow: hidden;
+  width: 100vw;
+  height: 100dvh;
+  background: #0a0010;
+  color: #fff;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* ── Particles ── */
+#particles-canvas {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0;
+}
+
+/* ── SCREEN 1: Opening ── */
+#screen-opening {
+  position: fixed; inset: 0; z-index: 10;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 40%, #2a0a2e 0%, #12001a 50%, #080010 100%);
+  transition: opacity 0.8s ease;
+}
+#screen-opening.hidden { opacity: 0; pointer-events: none; }
+
+.greeting-line {
+  opacity: 0; transform: translateY(30px);
+  animation: fadeUp 1.2s ease forwards;
+}
+.greeting-line:nth-child(1) { animation-delay: 0.3s; }
+.greeting-line:nth-child(2) { animation-delay: 1.2s; }
+.greeting-line:nth-child(3) { animation-delay: 2.2s; }
+
+.greeting-hb {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(2.2rem, 8vw, 4.5rem);
+  color: #f0c0d0;
+  text-shadow: 0 0 30px rgba(255,150,180,0.5);
+  direction: ltr;
+}
+.greeting-name {
+  font-family: 'Amiri', serif;
+  font-size: clamp(3.5rem, 14vw, 7rem);
+  font-weight: 700;
+  background: linear-gradient(135deg, #ff8ec4, #ffb8d9, #ff6eaa);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 25px rgba(255,120,180,0.6));
+  direction: ltr;
+}
+.greeting-emoji {
+  font-size: clamp(2rem, 6vw, 3rem);
+  animation: pulse 2s ease-in-out infinite;
+  -webkit-text-fill-color: initial;
+}
+
+#enter-btn {
+  margin-top: 3rem; padding: 1rem 2.5rem;
+  background: linear-gradient(135deg, #c0306080, #80205080);
+  border: 1px solid #ff80b060;
+  border-radius: 50px; color: #ffd0e0;
+  font-family: 'Amiri', serif; font-size: 1.3rem;
+  cursor: pointer; opacity: 0;
+  animation: fadeUp 1s ease forwards 3.2s;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+#enter-btn:hover, #enter-btn:active {
+  background: linear-gradient(135deg, #c03060a0, #802050a0);
+  box-shadow: 0 0 30px rgba(255,100,160,0.4);
+  transform: scale(1.05);
+}
+
+/* ── SCREEN 2: Camera ── */
+#screen-camera {
+  position: fixed; inset: 0; z-index: 10;
+  display: none; background: #000;
+}
+#screen-camera.visible { display: block; }
+
+#camera-video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; object-fit: cover;
+  transform: scaleX(-1);
+}
+#flower-canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+}
+
+#camera-ui {
+  position: absolute; top: 0; left: 0; right: 0;
+  padding: 1rem; display: flex; justify-content: space-between; align-items: flex-start;
+  z-index: 5;
+}
+
+#gesture-hint {
+  background: #00000080; border-radius: 12px;
+  padding: 0.5rem 1rem; font-size: 0.85rem;
+  color: #e0c0d0; text-align: center;
+  backdrop-filter: blur(10px);
+  direction: ltr; max-width: 200px;
+}
+
+#loading-overlay {
+  position: absolute; inset: 0;
+  background: rgba(10,0,20,0.9);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 20; color: #e0b0c8;
+  font-size: 1.1rem;
+}
+
+.spinner {
+  width: 40px; height: 40px;
+  border: 3px solid #ffffff20;
+  border-top-color: #ff80b0;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 1rem;
+}
+
+/* ── Music Player ── */
+#music-player {
+  position: absolute; bottom: 1rem; right: 1rem;
+  z-index: 15; direction: ltr;
+  background: rgba(10, 0, 20, 0.75);
+  backdrop-filter: blur(14px);
+  border: 1px solid #ff80b030;
+  border-radius: 16px;
+  padding: 0.7rem;
+  width: 220px;
+  display: flex; flex-direction: column; gap: 0.5rem;
+  pointer-events: auto;
+  transition: opacity 0.4s ease;
+}
+
+#music-player .player-top {
+  display: flex; align-items: center; gap: 0.6rem;
+}
+
+#music-player .disc {
+  width: 42px; height: 42px; flex-shrink: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #2a0a2e, #c03060, #ff80b0, #9b59b6, #2a0a2e);
+  display: flex; align-items: center; justify-content: center;
+  animation: spin 3s linear infinite;
+  animation-play-state: paused;
+  box-shadow: 0 0 12px rgba(255,100,160,0.3);
+}
+#music-player .disc.spinning { animation-play-state: running; }
+#music-player .disc-hole {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: #0a0010; border: 1px solid #ffffff20;
+}
+
+#music-player .track-info {
+  flex: 1; min-width: 0; overflow: hidden;
+}
+#music-player .track-title {
+  font-family: 'Amiri', serif;
+  font-size: 0.8rem; color: #f0c0d8;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#music-player .track-artist {
+  font-size: 0.65rem; color: #a08090;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+#music-player .progress-row {
+  display: flex; align-items: center; gap: 0.4rem;
+}
+#music-player .time-label {
+  font-size: 0.6rem; color: #a08090;
+  font-family: monospace; min-width: 28px; text-align: center;
+}
+#music-player .progress-bar {
+  flex: 1; height: 4px; border-radius: 2px;
+  background: #ffffff15; cursor: pointer;
+  position: relative; overflow: hidden;
+}
+#music-player .progress-fill {
+  position: absolute; left: 0; top: 0; height: 100%;
+  background: linear-gradient(90deg, #c03060, #ff80b0);
+  border-radius: 2px; width: 0%; transition: width 0.2s linear;
+}
+
+#music-player .controls {
+  display: flex; align-items: center; justify-content: center; gap: 0.8rem;
+}
+#music-player .ctrl-btn {
+  background: none; border: none; color: #e0b0c8;
+  font-size: 1rem; cursor: pointer; padding: 2px;
+  transition: color 0.2s, transform 0.15s;
+  display: flex; align-items: center; justify-content: center;
+}
+#music-player .ctrl-btn:hover { color: #ff80b0; transform: scale(1.15); }
+#music-player .ctrl-btn.play-btn { font-size: 1.4rem; }
+
+#music-player .volume-row {
+  display: flex; align-items: center; gap: 0.4rem;
+}
+#music-player .vol-icon {
+  font-size: 0.75rem; color: #a08090;
+}
+#music-player .vol-slider {
+  flex: 1; height: 3px; -webkit-appearance: none; appearance: none;
+  background: #ffffff15; border-radius: 2px; outline: none;
+  cursor: pointer;
+}
+#music-player .vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 10px; height: 10px;
+  border-radius: 50%; background: #ff80b0; cursor: pointer;
+  box-shadow: 0 0 6px rgba(255,100,160,0.5);
+}
+
+#music-player .playlist-toggle {
+  display: flex; align-items: center; justify-content: center;
+  background: none; border: none; color: #a08090;
+  font-size: 0.75rem; cursor: pointer; padding: 2px 0 0;
+  transition: color 0.2s, transform 0.3s;
+  width: 100%;
+}
+#music-player .playlist-toggle:hover { color: #ff80b0; }
+#music-player .playlist-toggle .arrow {
+  display: inline-block; transition: transform 0.3s ease;
+  font-size: 0.9rem; margin-right: 0.3rem;
+}
+#music-player .playlist-toggle.open .arrow { transform: rotate(180deg); }
+
+#playlist-panel {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.4s ease;
+}
+#playlist-panel.open {
+  max-height: 220px;
+  overflow-y: auto;
+}
+#playlist-panel::-webkit-scrollbar { width: 3px; }
+#playlist-panel::-webkit-scrollbar-thumb { background: #ff80b040; border-radius: 2px; }
+
+#playlist-panel .pl-item {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.45rem 0.3rem;
+  border-radius: 8px; cursor: pointer;
+  transition: background 0.2s;
+  direction: ltr;
+}
+#playlist-panel .pl-item:hover { background: #ffffff10; }
+#playlist-panel .pl-item.active { background: #ff80b018; }
+
+#playlist-panel .pl-num {
+  font-size: 0.65rem; color: #a08090;
+  min-width: 16px; text-align: center;
+  font-family: monospace;
+}
+#playlist-panel .pl-item.active .pl-num { color: #ff80b0; }
+
+#playlist-panel .pl-info { flex: 1; min-width: 0; }
+#playlist-panel .pl-title {
+  font-family: 'Amiri', serif;
+  font-size: 0.75rem; color: #e0b0c8;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#playlist-panel .pl-item.active .pl-title { color: #ff80b0; }
+#playlist-panel .pl-artist {
+  font-size: 0.6rem; color: #806070;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#playlist-panel .pl-dur {
+  font-size: 0.6rem; color: #806070;
+  font-family: monospace;
+}
+
+/* ── Keyframes ── */
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+</style>
+</head>
+<body>
+
+<canvas id="particles-canvas"></canvas>
+
+<!-- SCREEN 1 -->
+<div id="screen-opening">
+  <div class="greeting-line greeting-hb">Happy Birthday</div>
+  <div class="greeting-line greeting-name">Salma <span class="greeting-emoji">🌸</span></div>
+  <button id="enter-btn" class="greeting-line">Open Your Gift 🎁</button>
+</div>
+
+<!-- SCREEN 2: Camera -->
+<div id="screen-camera">
+  <video id="camera-video" playsinline autoplay muted></video>
+  <canvas id="flower-canvas"></canvas>
+  <div id="camera-ui">
+    <div id="gesture-hint">
+      🤚 Left hand → branch<br>
+      🤚 Right hand → bloom
+    </div>
+  </div>
+  <div id="music-player">
+    <div class="player-top">
+      <div class="disc" id="player-disc"><div class="disc-hole"></div></div>
+      <div class="track-info">
+        <div class="track-title">تناديك</div>
+        <div class="track-artist">ماجد المهندس</div>
+      </div>
+    </div>
+    <div class="progress-row">
+      <span class="time-label" id="p-current">0:00</span>
+      <div class="progress-bar" id="p-bar"><div class="progress-fill" id="p-fill"></div></div>
+      <span class="time-label" id="p-duration">0:00</span>
+    </div>
+    <div class="controls">
+      <button class="ctrl-btn" id="p-prev">⏮</button>
+      <button class="ctrl-btn play-btn" id="p-play">▶</button>
+      <button class="ctrl-btn" id="p-next">⏭</button>
+    </div>
+    <div class="volume-row">
+      <span class="vol-icon">🔊</span>
+      <input type="range" class="vol-slider" id="p-vol" min="0" max="1" step="0.01" value="0.35">
+    </div>
+    <button class="playlist-toggle" id="pl-toggle">
+      <span class="arrow">▲</span> Playlist
+    </button>
+    <div id="playlist-panel"></div>
+  </div>
+  <div id="loading-overlay">
+    <div class="spinner"></div>
+    Loading camera…
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.min.js"></script>
+
+<script>
+// ─── Audio ───
+let audio;
+
+// ─── Particles ───
+(function () {
+  const cv = document.getElementById('particles-canvas');
+  const ctx = cv.getContext('2d');
+  let W, H;
+  const petals = [];
+
+  function resize() {
+    W = cv.width = window.innerWidth;
+    H = cv.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  class Petal {
+    constructor() { this.reset(true); }
+    reset(init) {
+      this.x = Math.random() * W;
+      this.y = init ? Math.random() * H : -20;
+      this.size = 3 + Math.random() * 5;
+      this.speedY = 0.3 + Math.random() * 0.8;
+      this.speedX = (Math.random() - 0.5) * 0.5;
+      this.rotation = Math.random() * Math.PI * 2;
+      this.rotSpeed = (Math.random() - 0.5) * 0.02;
+      this.opacity = 0.15 + Math.random() * 0.35;
+      const hues = [330, 340, 350, 310, 280];
+      this.color = `hsla(${hues[Math.floor(Math.random() * hues.length)]}, 70%, 70%, ${this.opacity})`;
+    }
+    update() {
+      this.y += this.speedY;
+      this.x += this.speedX + Math.sin(this.y * 0.01) * 0.3;
+      this.rotation += this.rotSpeed;
+      if (this.y > H + 20) this.reset(false);
+    }
+    draw() {
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.rotation);
+      ctx.fillStyle = this.color;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, this.size, this.size * 0.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  for (let i = 0; i < 40; i++) petals.push(new Petal());
+
+  (function loop() {
+    ctx.clearRect(0, 0, W, H);
+    petals.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(loop);
+  })();
+})();
+
+// ─── Screen Navigation ───
+const screenOpening = document.getElementById('screen-opening');
+const screenCamera = document.getElementById('screen-camera');
+
+document.getElementById('enter-btn').addEventListener('click', () => {
+  screenOpening.classList.add('hidden');
+  setTimeout(() => {
+    screenOpening.style.display = 'none';
+    screenCamera.classList.add('visible');
+    selectedFlower = flowerDefs.rose;
+    startCamera();
+  }, 800);
+});
+
+// ─── Flower Definitions ───
+const flowerDefs = {
+  rose: {
+    petalColor: '#e6194b',
+    petalHighlight: '#ff6f91',
+    stemColor: '#2e7d32',
+    centerColor: '#ffcc00',
+    petalCount: 12,
+    petalStyle: 'round'
+  },
+  orchid: {
+    petalColor: '#9b59b6',
+    petalHighlight: '#d4a5e5',
+    stemColor: '#388e3c',
+    centerColor: '#f5e6cc',
+    petalCount: 5,
+    petalStyle: 'orchid'
+  },
+  tulip: {
+    petalColor: '#ff5252',
+    petalHighlight: '#ff8a80',
+    stemColor: '#43a047',
+    centerColor: '#fff59d',
+    petalCount: 6,
+    petalStyle: 'tulip'
+  },
+  cherry: {
+    petalColor: '#f8bbd0',
+    petalHighlight: '#fce4ec',
+    stemColor: '#6d4c41',
+    centerColor: '#fff176',
+    petalCount: 5,
+    petalStyle: 'cherry'
+  },
+  lavender: {
+    petalColor: '#9575cd',
+    petalHighlight: '#d1c4e9',
+    stemColor: '#558b2f',
+    centerColor: '#ce93d8',
+    petalCount: 8,
+    petalStyle: 'lavender'
+  }
+};
+
+let selectedFlower = null;
+
+// ─── Camera + MediaPipe ───
+const video = document.getElementById('camera-video');
+const fCanvas = document.getElementById('flower-canvas');
+const fCtx = fCanvas.getContext('2d');
+const loadingOverlay = document.getElementById('loading-overlay');
+
+let mpHands = null;
+let handData = [];
+let cameraRunning = false;
+let cameraStream = null;
+let handLoopId = null;
+
+function resizeCanvas() {
+  fCanvas.width = window.innerWidth;
+  fCanvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+function getHands() {
+  if (mpHands) return mpHands;
+  mpHands = new Hands({
+    locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${f}`
+  });
+  mpHands.setOptions({
+    maxNumHands: 2,
+    modelComplexity: 1,
+    minDetectionConfidence: 0.7,
+    minTrackingConfidence: 0.5,
+  });
+  mpHands.onResults(onHandResults);
+  return mpHands;
+}
+
+async function startCamera() {
+  loadingOverlay.style.display = 'flex';
+  resizeCanvas();
+
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: 640, height: 480 }
+    });
+    video.srcObject = cameraStream;
+    await video.play();
+  } catch (e) {
+    console.error('Camera error:', e);
+    loadingOverlay.style.display = 'none';
+    return;
+  }
+
+  const hands = getHands();
+  cameraRunning = true;
+  loadingOverlay.style.display = 'none';
+
+  async function sendLoop() {
+    if (!cameraRunning) return;
+    try {
+      await hands.send({ image: video });
+    } catch (e) {}
+    handLoopId = requestAnimationFrame(sendLoop);
+  }
+  sendLoop();
+  requestAnimationFrame(drawFlowerLoop);
+}
+
+function stopCamera() {
+  cameraRunning = false;
+  if (handLoopId) { cancelAnimationFrame(handLoopId); handLoopId = null; }
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(t => t.stop());
+    cameraStream = null;
+  }
+  video.srcObject = null;
+  handData = [];
+}
+
+function onHandResults(results) {
+  handData = [];
+  if (!results.multiHandLandmarks) return;
+  for (const lm of results.multiHandLandmarks) {
+    const thumb  = lm[4];
+    const index  = lm[8];
+    const wrist  = lm[0];
+    const midMcp = lm[9];
+    const pinchDist = Math.hypot(thumb.x - index.x, thumb.y - index.y);
+    const handSize  = Math.hypot(wrist.x - midMcp.x, wrist.y - midMcp.y);
+    const pinch = Math.min(pinchDist / Math.max(handSize * 1.2, 0.01), 1.0);
+    handData.push({
+      pinch: Math.round(pinch * 100) / 100,
+      thumbTip: [thumb.x, thumb.y],
+      indexTip: [index.x, index.y],
+      cx: wrist.x,
+    });
+  }
+  // Sort by x: leftmost hand on screen = branch, rightmost = bloom
+  handData.sort((a, b) => a.cx - b.cx);
+}
+
+// ─── Drawing ───
+function drawFlowerLoop() {
+  if (!screenCamera.classList.contains('visible')) return;
+  const W = fCanvas.width, H = fCanvas.height;
+  fCtx.clearRect(0, 0, W, H);
+  // Left hand (lower cx) → branch growth; right hand → bloom
+  let branchGrowth = 0, bloomValue = 0;
+  if (handData.length === 1) {
+    // Single hand: left side of screen = branch, right side = bloom
+    if (handData[0].cx < 0.5) branchGrowth = handData[0].pinch;
+    else bloomValue = handData[0].pinch;
+  } else if (handData.length >= 2) {
+    branchGrowth = handData[0].pinch;
+    bloomValue   = handData[1].pinch;
+  }
+  if (selectedFlower) drawTree(fCtx, W, H, branchGrowth, bloomValue);
+  drawHandOverlay(fCtx, W, H);
+  requestAnimationFrame(drawFlowerLoop);
+}
+
+function drawTree(ctx, W, H, branchGrowth, bloom) {
+  if (branchGrowth < 0.02) return;
+  const cx = W * 0.5;
+  const baseY = H * 1.02;
+  const trunkLen = H * 0.27;
+  const MAX_DEPTH = 3;
+
+  // Depth 0 starts at branchGrowth=0, depth 3 reaches full at branchGrowth=1
+  function levelProgress(depth) {
+    return Math.max(0, Math.min(1, (branchGrowth - depth / (MAX_DEPTH + 1)) * (MAX_DEPTH + 1)));
+  }
+
+  function branch(x, y, angle, len, depth) {
+    const progress = levelProgress(depth);
+    if (progress <= 0) return;
+
+    const ex = x + Math.cos(angle) * len * progress;
+    const ey = y + Math.sin(angle) * len * progress;
+
+    ctx.strokeStyle = `rgba(255,255,255,${0.88 - depth * 0.12})`;
+    ctx.lineWidth = Math.max(1.5, 5 - depth * 1.1);
+    ctx.lineCap = 'round';
+    ctx.shadowBlur = 0;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
+
+    if (depth >= MAX_DEPTH) { drawFlowerAtTip(ctx, ex, ey, bloom); return; }
+    branch(ex, ey, angle - 0.52, len * 0.70, depth + 1);
+    branch(ex, ey, angle + 0.52, len * 0.70, depth + 1);
+  }
+
+  branch(cx, baseY, -Math.PI / 2, trunkLen, 0);
+}
+
+function drawFlowerAtTip(ctx, x, y, bloom) {
+  const f = selectedFlower;
+  ctx.save();
+  ctx.translate(x, y);
+  if (bloom > 0.15) {
+    const glowR = 10 + bloom * 22;
+    const alpha = Math.floor((bloom - 0.15) * 210).toString(16).padStart(2, '0');
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, glowR);
+    glow.addColorStop(0, f.petalHighlight + alpha);
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(0, 0, glowR, 0, Math.PI * 2); ctx.fill();
+  }
+  const budSize = 5 + bloom * 3;
+  const petalR = 7 + bloom * 18;
+  const budAlpha = Math.max(0, 1 - bloom * 2.5);
+  const petalAlpha = Math.min(1, bloom * 2);
+  if (budAlpha > 0.01) {
+    ctx.globalAlpha = budAlpha;
+    const bg = ctx.createLinearGradient(0, -budSize * 1.3, 0, 0);
+    bg.addColorStop(0, '#ffffff');
+    bg.addColorStop(0.4, f.petalHighlight);
+    bg.addColorStop(1, f.petalColor + '60');
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-budSize * 0.42, -budSize * 0.6, 0, -budSize * 1.3);
+    ctx.quadraticCurveTo(budSize * 0.42, -budSize * 0.6, 0, 0);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  if (petalAlpha > 0.01) {
+    ctx.globalAlpha = petalAlpha;
+    const count = f.petalCount;
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * Math.PI * 2 - Math.PI / 2;
+      ctx.save();
+      ctx.rotate(angle);
+      const grad = ctx.createRadialGradient(0, 0, 0, 0, -petalR * 0.5, petalR);
+      grad.addColorStop(0, f.petalHighlight);
+      grad.addColorStop(1, f.petalColor + 'bb');
+      ctx.fillStyle = grad;
+      switch (f.petalStyle) {
+        case 'round':    drawRoundPetal(ctx, petalR); break;
+        case 'orchid':   drawOrchidPetal(ctx, petalR, i, count); break;
+        case 'tulip':    drawTulipPetal(ctx, petalR); break;
+        case 'cherry':   drawCherryPetal(ctx, petalR); break;
+        case 'lavender': drawLavenderPetal(ctx, petalR, i); break;
+      }
+      ctx.restore();
+    }
+    if (bloom > 0.25) {
+      const cr = 2 + bloom * 5;
+      const cg = ctx.createRadialGradient(0, 0, 0, 0, 0, cr);
+      cg.addColorStop(0, '#ffffff');
+      cg.addColorStop(0.5, f.centerColor);
+      cg.addColorStop(1, f.petalColor + '60');
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.arc(0, 0, cr, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+}
+
+function drawHandOverlay(ctx, W, H) {
+  if (!handData.length) return;
+  ctx.save();
+  ctx.font = 'bold 13px monospace';
+  ctx.textAlign = 'center';
+  handData.forEach(hand => {
+    const tx = hand.thumbTip[0] * W, ty = hand.thumbTip[1] * H;
+    const ix = hand.indexTip[0] * W, iy = hand.indexTip[1] * H;
+    const mx = (tx + ix) / 2, my = Math.min(ty, iy) - 16;
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 5]);
+    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(ix, iy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.fillText(hand.pinch.toFixed(2), mx, my);
+  });
+  ctx.restore();
+}
+
+
+function drawRoundPetal(ctx, r) {
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(-r * 0.35, -r * 0.6, 0, -r);
+  ctx.quadraticCurveTo(r * 0.35, -r * 0.6, 0, 0);
+  ctx.fill();
+}
+
+function drawOrchidPetal(ctx, r, i, count) {
+  const wide = (i % 2 === 0) ? 0.5 : 0.3;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(-r * wide, -r * 0.3, -r * wide * 0.8, -r * 0.9, 0, -r * 1.1);
+  ctx.bezierCurveTo(r * wide * 0.8, -r * 0.9, r * wide, -r * 0.3, 0, 0);
+  ctx.fill();
+}
+
+function drawTulipPetal(ctx, r) {
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(-r * 0.25, -r * 0.4, -r * 0.3, -r * 0.85, 0, -r * 1.05);
+  ctx.bezierCurveTo(r * 0.3, -r * 0.85, r * 0.25, -r * 0.4, 0, 0);
+  ctx.fill();
+}
+
+function drawCherryPetal(ctx, r) {
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(-r * 0.5, -r * 0.5, -r * 0.1, -r * 0.95);
+  ctx.quadraticCurveTo(0, -r * 1.1, r * 0.1, -r * 0.95);
+  ctx.quadraticCurveTo(r * 0.5, -r * 0.5, 0, 0);
+  ctx.fill();
+}
+
+function drawLavenderPetal(ctx, r, i) {
+  const yOff = (i % 3) * 3;
+  ctx.beginPath();
+  ctx.ellipse(0, -r * 0.5 - yOff, r * 0.2, r * 0.45, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+// ─── Playlist & Music Player UI ───
+const tracks = [
+  { title: 'تناديك', artist: 'ماجد المهندس', src: 'song.mp3' },
+  { title: 'رهيب', artist: 'عبدالمجيد عبدالله', src: 'song 2.mp3' },
+];
+
+let currentTrack = 0;
+
+function initAudio() {
+  if (audio) return;
+  audio = new Audio(tracks[currentTrack].src);
+  audio.loop = false;
+  audio.volume = parseFloat(document.getElementById('p-vol').value);
+  audio.addEventListener('ended', () => playTrack((currentTrack + 1) % tracks.length, true));
+}
+
+function playTrack(index, autoplay) {
+  currentTrack = index;
+  const t = tracks[index];
+  const wasPlaying = audio && !audio.paused;
+  if (audio) { audio.pause(); audio.src = t.src; }
+  else { audio = new Audio(t.src); audio.volume = parseFloat(document.getElementById('p-vol').value); }
+  audio.loop = false;
+  audio.onended = () => playTrack((currentTrack + 1) % tracks.length, true);
+
+  document.querySelector('#music-player .track-title').textContent = t.title;
+  document.querySelector('#music-player .track-artist').textContent = t.artist;
+  renderPlaylist();
+
+  if (autoplay || wasPlaying) audio.play().catch(() => {});
+}
+
+(function () {
+  const disc = document.getElementById('player-disc');
+  const playBtn = document.getElementById('p-play');
+  const prevBtn = document.getElementById('p-prev');
+  const nextBtn = document.getElementById('p-next');
+  const bar = document.getElementById('p-bar');
+  const fill = document.getElementById('p-fill');
+  const curLabel = document.getElementById('p-current');
+  const durLabel = document.getElementById('p-duration');
+  const volSlider = document.getElementById('p-vol');
+  const plToggle = document.getElementById('pl-toggle');
+  const plPanel = document.getElementById('playlist-panel');
+
+  function fmt(s) {
+    if (!s || !isFinite(s)) return '0:00';
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
+    return m + ':' + String(sec).padStart(2, '0');
+  }
+
+  function syncPlayer() {
+    if (audio) {
+      const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+      fill.style.width = pct + '%';
+      curLabel.textContent = fmt(audio.currentTime);
+      durLabel.textContent = fmt(audio.duration);
+      if (!audio.paused) {
+        disc.classList.add('spinning');
+        playBtn.textContent = '⏸';
+      } else {
+        disc.classList.remove('spinning');
+        playBtn.textContent = '▶';
+      }
+    }
+    requestAnimationFrame(syncPlayer);
+  }
+  requestAnimationFrame(syncPlayer);
+
+  playBtn.addEventListener('click', () => {
+    if (!audio) initAudio();
+    if (audio.paused) audio.play().catch(() => {});
+    else audio.pause();
+  });
+
+  prevBtn.addEventListener('click', () => {
+    playTrack((currentTrack - 1 + tracks.length) % tracks.length, true);
+  });
+
+  nextBtn.addEventListener('click', () => {
+    playTrack((currentTrack + 1) % tracks.length, true);
+  });
+
+  bar.addEventListener('click', (e) => {
+    if (!audio || !audio.duration) return;
+    const rect = bar.getBoundingClientRect();
+    const pct = (e.clientX - rect.left) / rect.width;
+    audio.currentTime = pct * audio.duration;
+  });
+
+  volSlider.addEventListener('input', () => {
+    if (!audio) initAudio();
+    audio.volume = parseFloat(volSlider.value);
+  });
+
+  plToggle.addEventListener('click', () => {
+    plToggle.classList.toggle('open');
+    plPanel.classList.toggle('open');
+  });
+
+  window.renderPlaylist = function () {
+    plPanel.innerHTML = tracks.map((t, i) => `
+      <div class="pl-item${i === currentTrack ? ' active' : ''}" data-i="${i}">
+        <span class="pl-num">${i === currentTrack ? '♪' : (i + 1)}</span>
+        <div class="pl-info">
+          <div class="pl-title">${t.title}</div>
+          <div class="pl-artist">${t.artist}</div>
+        </div>
+      </div>
+    `).join('');
+    plPanel.querySelectorAll('.pl-item').forEach(el => {
+      el.addEventListener('click', () => playTrack(parseInt(el.dataset.i), true));
+    });
+  };
+  renderPlaylist();
+})();
+</script>
+</body>
+</html>
